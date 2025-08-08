@@ -1,0 +1,38 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: examenu3_db
+      MYSQL_USER: examen_user
+      MYSQL_PASSWORD: examen_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - red-interna
+
+  springboot:
+    build: .
+    container_name: spring_app
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/examenu3_db
+      SPRING_DATASOURCE_USERNAME: examen_user
+      SPRING_DATASOURCE_PASSWORD: examen_pass
+    ports:
+      - "8080:8080"
+    networks:
+      - red-interna
+
+volumes:
+  mysql_data:
+
+networks:
+  red-interna:
+    driver: bridge
